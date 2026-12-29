@@ -328,7 +328,7 @@ body:not(.on-build) .b-bar { display: none; }
 
 /* ---------- Shop intro: sign and logo (home page; once per session; reduced motion shows only the settled header) ---------- */
 /* The sign spans the full page width at the top of the home page. While html.intro-pending is set, the sign comes down from the top edge
-   like a blind (a clip reveal) and stays there; the counter and crepe stacks rise under it in the cream overlay. */
+   like a blind (a clip reveal) and stays there; then the overlay fades to the home page. */
 .shop-head { position: relative; display: flex; justify-content: center; padding: 0; }
 .shop-sign { position: relative; width: 100%; max-width: 760px; aspect-ratio: 901 / 397; transform-origin: 0 0; }
 /* Phone: the home page fits one screen (the sign, the order summary bar and the hero), so the hero is a little smaller. */
@@ -353,11 +353,9 @@ body:not(.on-build) .b-bar { display: none; }
 .shop-intro { display: none; position: absolute; inset: 0; z-index: 30; align-items: flex-start; justify-content: center; padding: 0 16px; background: linear-gradient(145deg,#0f2421,#17332f 52%,#24584d); border-radius: 0 0 36px 36px; cursor: pointer; }
 .shop-stage { position: relative; width: min(88vw, 340px); aspect-ratio: 916 / 1093; }
 .shop-slot { position: absolute; display: block; }
-.shop-stage .sh-counter { left: 0; width: 100%; height: auto; }
-.shop-stage .sh-stack { height: auto; transform-origin: 50% 100%; }
 .intro-pending .shop-intro { display: flex; }
 .intro-pending .shop-sign { z-index: 31; opacity: 0; }
-.intro-pending .sh-lamp, .intro-pending .sh-logo, .intro-pending .sh-counter, .intro-pending .sh-stack { opacity: 0; }
+.intro-pending .sh-lamp, .intro-pending .sh-logo { opacity: 0; }
 
 /* Desktop: same storefront identity, sized so the enter button is on the first screen */
 @media (min-width: 900px) {
@@ -485,12 +483,6 @@ body:not(.on-build) .b-bar { display: none; }
   <div class="shop-intro" id="shop-intro" aria-hidden="true">
     <div class="shop-stage">
       <span class="shop-slot" id="shop-slot" style="left:0.764%;top:0;width:98.362%;height:36.322%"></span>
-      <img class="sh-counter" style="top:47%" src="assets/intro-counter.webp" alt="" decoding="async">
-    <img class="sh-stack" style="left:6.550%;top:42.883%;width:14.410%" src="assets/intro-stack-1.webp" alt="" decoding="async">
-    <img class="sh-stack" style="left:24.891%;top:42.883%;width:14.520%" src="assets/intro-stack-2.webp" alt="" decoding="async">
-    <img class="sh-stack" style="left:43.341%;top:42.883%;width:14.520%" src="assets/intro-stack-3.webp" alt="" decoding="async">
-    <img class="sh-stack" style="left:61.681%;top:42.883%;width:14.410%" src="assets/intro-stack-4.webp" alt="" decoding="async">
-    <img class="sh-stack" style="left:80.022%;top:42.883%;width:14.520%" src="assets/intro-stack-5.webp" alt="" decoding="async">
     </div>
   </div>
   <div class="intro-in">
@@ -1974,18 +1966,16 @@ refresh();
 
 <script>
 (function () {
-  // Home-page intro, about 2.1 s. Tap anywhere to skip. Ends with the sign and logo at the top of the home page.
+  // Home-page intro, about 1.5 s. Tap anywhere to skip. Ends with the sign and logo at the top of the home page.
   var root = document.documentElement;
   if (!root.classList.contains("intro-pending")) return;
   var box = document.getElementById("shop-intro");
   var sign = document.getElementById("shop-sign");
   var slot = document.getElementById("shop-slot");
   var stage = box && box.querySelector(".shop-stage");
-  var counter = box && box.querySelector(".sh-counter");
-  var stacks = box ? box.querySelectorAll(".sh-stack") : [];
   var lamps = sign ? sign.querySelectorAll(".sh-lamp") : [];
   var logo = sign && sign.querySelector(".sh-logo");
-  if (!box || !sign || !slot || !stage || !counter || !logo) return;
+  if (!box || !sign || !slot || !stage || !logo) return;
 
   var anims = [];
   var timers = [];
@@ -2030,17 +2020,11 @@ refresh();
   });
   // 1.15 s: the round logo pops in.
   run(logo, [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "none" }], { delay: 560, duration: 460, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "both" });
-  // 1.5 s: the counter rises into place.
-  run(counter, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { delay: 620, duration: 520, easing: "cubic-bezier(.22,1.2,.36,1)", fill: "both" });
-  // 2.0 s to 2.6 s: the crepe stacks settle on the counter.
-  Array.prototype.forEach.call(stacks, function (s, i) {
-    run(s, [{ opacity: 0, transform: "translateY(-46px) scale(.92)" }, { opacity: 1, transform: "translateY(3px) scale(1.02)", offset: .68 }, { opacity: 1, transform: "none" }], { delay: 880 + i * 80, duration: 430, easing: "cubic-bezier(.3,1.45,.4,1)", fill: "both" });
-  });
-  // 3.7 s: the stage fades out; the sign is already at the top of the home page.
-  run(stage, [{ opacity: 1 }, { opacity: 0 }], { delay: 1520, duration: 320, fill: "both" });
+  // Then: the stage fades out; the sign is already at the top of the home page.
+  run(stage, [{ opacity: 1 }, { opacity: 0 }], { delay: 1020, duration: 260, fill: "both" });
   // 4.3 s to 4.8 s: the cream overlay fades and the home page shows beneath the header.
-  overlayFade = run(box, [{ opacity: 1 }, { opacity: 0 }], { delay: 1720, duration: 360, fill: "both" });
-  timers.push(setTimeout(finish, 2100));
+  overlayFade = run(box, [{ opacity: 1 }, { opacity: 0 }], { delay: 1160, duration: 320, fill: "both" });
+  timers.push(setTimeout(finish, 1500));
   document.addEventListener("pointerdown", skip, true);
   document.addEventListener("click", skip, true);
 })();
