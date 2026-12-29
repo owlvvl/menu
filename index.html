@@ -649,7 +649,7 @@ body:not(.on-build) .b-bar { display: none; }
     <p id="co-note"></p>
     <p id="co-err" role="alert"></p>
     <button type="submit" class="co-send">ابعت الطلب على الطلب التجريبي</button>
-  </form>
+  </form><div id="co-done" hidden style="text-align:center;padding:28px 18px"><h2>تم استلام طلبك التجريبي ✓</h2><p id="co-done-msg"></p><button type="button" class="co-send" id="co-done-close">تمام</button></div>
 </dialog>
 
 <script>
@@ -1837,8 +1837,6 @@ function buildStage() {
   bs.pick.basesauce.forEach(function (l) { h += layerImg(l, .88, 1, 0); });
   bs.pick.cheese.forEach(function (l, i) { h += layerImg(l, .86, 1, i * 35); });
   bs.pick.protein.forEach(function (l, i) { h += layerImg(l, .84, 1, i * 47); });
-  // a light cheese sprinkle back over the filling, like a real oven finish
-  bs.pick.cheese.forEach(function (l) { h += layerImg(l, .8, .42, 40); });
   bs.pick.veg.forEach(function (l, i) { h += layerImg(l, .84, 1, i * 53); });
   bs.pick.extra.forEach(function (l, i) { h += layerImg(l, .82, .95, i * 61); });
   ["sauce1", "sauce2", "sauce3"].forEach(function (k) {
@@ -1931,11 +1929,12 @@ function openCheckout() {
   Object.keys(cart).forEach(function (k) { const p = k.split(":"), it = ITEMS[p[0]]; total += it.prices[+p[1]] * cart[k]; if (it.custom) custom = true; });
   $("#co-total").textContent = fmt(total);
   $("#co-note").textContent = "السعر من غير خدمة التوصيل." + (custom && !BUILD_PRICES_CONFIRMED ? " سعر الطلب المخصص تقريبي ويتأكد على الطلب التجريبي." : "");
-  syncType();
+  syncType(); form.hidden=false; $("#co-done").hidden=true;
   dlg.showModal();
 }
 form.addEventListener("change", syncType);
 $("#co-close").addEventListener("click", function () { dlg.close(); });
+$("#co-done-close").addEventListener("click", function () { dlg.close(); form.hidden=false; $("#co-done").hidden=true; });
 form.addEventListener("submit", function (e) {
   e.preventDefault();
   const f = form.elements, me = { name: f.name.value.trim(), phone: f.phone.value.trim().replace(/[٠-٩]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }), address: f.address.value.trim() };
@@ -1947,8 +1946,9 @@ form.addEventListener("submit", function (e) {
   if (orderType() === "توصيل") msg += "\nالعنوان: " + me.address;
   if (f.notes.value.trim()) msg += "\nملاحظات: " + f.notes.value.trim();
   if (!BUILD_PRICES_CONFIRMED && Object.keys(cart).some(function (k) { return ITEMS[k.split(":")[0]].custom; })) msg += "\n(سعر الطلب المخصص محتاج تأكيد)";
-  dlg.close();
-  location.href = waUrl(msg);
+  form.hidden = true;
+  $("#co-done-msg").textContent = "شكراً يا " + me.name + "، طلبك التجريبي اتسجل بنجاح. دي نسخة عرض، فمفيش طلب حقيقي اتبعت.";
+  $("#co-done").hidden = false;
 });
 history.replaceState({ s: "intro", a: null, n: 0 }, "");
 window.addEventListener("popstate", function (e) {
